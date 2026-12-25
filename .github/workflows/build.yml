@@ -1,0 +1,20 @@
+name: build-d50-nss
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài gói
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk gettext git libncurses-dev libssl-dev python3-setuptools rsync swig unzip zlib1g-dev file wget
+      - name: Build
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: d50-firmware
+          path: src/bin/targets/qualcommax/ipq50xx/
