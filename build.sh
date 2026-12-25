@@ -25,7 +25,6 @@ rm -rf .github
 rm package/kernel/mac80211/patches/ath11k/984-ath11k-workaround-for-memory-leak.patch
 
 sed -i "s|;ipq50xx-rebase$|^d52b55b982b8e1b61e7764aeb77faaf594ae4857|" feeds.conf.default
-git clone --depth 1 https://github.com/4IceG/luci-app-exigo-hub-d50-5g-nss.git package/exigo-app
 git clone --depth 1 https://github.com/LS3434/Quectel-mhi-NSS-drivers-for-6.18-kernel.git package/quectel
 echo "src-git ddimension https://github.com/ddimension/openwrt-repo.git" >> feeds.conf.default
 ./scripts/feeds update -a
@@ -39,11 +38,12 @@ CONFIG_PACKAGE_luci=y
 CONFIG_PACKAGE_luci-app-nss=y
 CONFIG_PACKAGE_kmod-pcie_mhi_nss=y
 CONFIG_PACKAGE_kmod-rmnet-nss=y
-CONFIG_PACKAGE_quectel-CM-5G-M=y
-CONFIG_PACKAGE_luci-proto-quectel=y
 CONFIG_PACKAGE_wwand=y
 CONFIG_PACKAGE_luci-app-wwand=y
-CONFIG_PACKAGE_luci-app-exigo-hub-d50-5g-nss=y
+CONFIG_PACKAGE_wwand-qmi=y
+CONFIG_PACKAGE_wwand-datapath-rmnet_nss_mhi=y
+CONFIG_PACKAGE_luci-proto-wwand=y
+CONFIG_PACKAGE_sms-tool=y
 CFG
 cp .config ../wanted.config
 make defconfig
