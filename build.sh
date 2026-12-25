@@ -30,6 +30,19 @@ echo "src-git ddimension https://github.com/ddimension/openwrt-repo.git" >> feed
 git clone --depth 1 https://github.com/obsy/modemdata.git package/modemdata
 git clone --depth 1 https://github.com/4IceG/luci-app-modemdata.git package/luci-modemdata
 git clone --depth 1 https://github.com/4IceG/luci-app-sms-tool-js.git package/smsjs
+# Đèn 4G/5G: lấy script của 4IceG, đổi sang cổng AT PCIe
+git clone -q --depth 1 https://github.com/4IceG/luci-app-exigo-hub-d50-5g-nss.git ../exigo
+X=../exigo/luci-app-exigo-hub-d50-5g-nss/root
+mkdir -p files/etc/init.d files/etc/uci-defaults files/usr/share/xunison
+cp $X/etc/init.d/modem_led files/etc/init.d/
+cp $X/usr/share/xunison/led_4G5G.sh files/usr/share/xunison/
+sed -i 's|^DEVICE=.*|DEVICE="/dev/mhi_DUN"|' files/usr/share/xunison/led_4G5G.sh
+cat > files/etc/uci-defaults/99-d50-led <<'LED'
+uci -q get system.led_internet >/dev/null && uci set system.led_internet.dev='rmnet_mhi0.1' && uci commit system
+/etc/init.d/modem_led enable
+exit 0
+LED
+chmod +x files/etc/init.d/modem_led files/usr/share/xunison/led_4G5G.sh
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 git show $NSS:.github/ci/ipq50xx/common.config | grep -vE 'MULTI_PROFILE|PER_DEVICE_ROOTFS|BUILD_(USER|DOMAIN)' > .config
@@ -47,12 +60,22 @@ CONFIG_PACKAGE_wwand-qmi=y
 CONFIG_PACKAGE_wwand-datapath-rmnet_nss_mhi=y
 CONFIG_PACKAGE_luci-proto-wwand=y
 CONFIG_PACKAGE_sms-tool=y
+CONFIG_PACKAGE_kmod-usb-serial-option=y
+CONFIG_PACKAGE_kmod-mhi-net=y
+# CONFIG_PACKAGE_kmod-mhi-pci-generic is not set
+# CONFIG_PACKAGE_kmod-mhi-wwan-ctrl is not set
+# CONFIG_PACKAGE_kmod-mhi-wwan-mbim is not set
 CONFIG_PACKAGE_modemdata=y
 CONFIG_PACKAGE_luci-app-modemdata=y
 CONFIG_PACKAGE_luci-app-sms-tool-js=y
 CONFIG_PACKAGE_htop=y
 CONFIG_PACKAGE_luci-app-filemanager=y
 CONFIG_PACKAGE_luci-app-commands=y
+CONFIG_PACKAGE_adguardhome=y
+CONFIG_PACKAGE_luci-app-adguardhome=y
+CONFIG_PACKAGE_zerotier=y
+CONFIG_PACKAGE_luci-app-zerotier=y
+CONFIG_PACKAGE_luci-app-ttyd=y
 CFG
 cp .config ../wanted.config
 make defconfig
