@@ -22,6 +22,7 @@ git checkout -q --detach $IMM
 git read-tree --reset -u "$(head -1 ../merge.txt)"
 git checkout -q $IMM -- README.md toolchain/gcc/Config.version
 rm -rf .github
+rm package/kernel/mac80211/patches/ath11k/984-ath11k-workaround-for-memory-leak.patch
 
 sed -i "s|;ipq50xx-rebase$|^d52b55b982b8e1b61e7764aeb77faaf594ae4857|" feeds.conf.default
 ./scripts/feeds update -a
