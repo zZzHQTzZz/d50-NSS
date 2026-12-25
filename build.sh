@@ -27,6 +27,9 @@ rm package/kernel/mac80211/patches/ath11k/984-ath11k-workaround-for-memory-leak.
 sed -i "s|;ipq50xx-rebase$|^d52b55b982b8e1b61e7764aeb77faaf594ae4857|" feeds.conf.default
 git clone --depth 1 https://github.com/LS3434/Quectel-mhi-NSS-drivers-for-6.18-kernel.git package/quectel
 echo "src-git ddimension https://github.com/ddimension/openwrt-repo.git" >> feeds.conf.default
+git clone --depth 1 https://github.com/obsy/modemdata.git package/modemdata
+git clone --depth 1 https://github.com/4IceG/luci-app-modemdata.git package/luci-modemdata
+git clone --depth 1 https://github.com/4IceG/luci-app-sms-tool-js.git package/smsjs
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 git show $NSS:.github/ci/ipq50xx/common.config | grep -vE 'MULTI_PROFILE|PER_DEVICE_ROOTFS|BUILD_(USER|DOMAIN)' > .config
@@ -44,6 +47,12 @@ CONFIG_PACKAGE_wwand-qmi=y
 CONFIG_PACKAGE_wwand-datapath-rmnet_nss_mhi=y
 CONFIG_PACKAGE_luci-proto-wwand=y
 CONFIG_PACKAGE_sms-tool=y
+CONFIG_PACKAGE_modemdata=y
+CONFIG_PACKAGE_luci-app-modemdata=y
+CONFIG_PACKAGE_luci-app-sms-tool-js=y
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_luci-app-filemanager=y
+CONFIG_PACKAGE_luci-app-commands=y
 CFG
 cp .config ../wanted.config
 make defconfig
